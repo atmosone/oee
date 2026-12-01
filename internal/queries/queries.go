@@ -1,21 +1,24 @@
 package queries
 
 import (
-	"errors"
+	"time"
 
 	"github.com/atmosone/cqrs"
 	"github.com/atmosone/oee/pkg/openapi"
 )
 
-var ErrNotFound = errors.New("queries: not found")
-
 const (
-	QueryTypeLinesList            = cqrs.QueryType("lines_list")
-	QueryTypeLineTopology         = cqrs.QueryType("line_topology")
-	QueryTypeCurrentWorkshift     = cqrs.QueryType("current_workshift")
-	QueryTypeCurrentInterval      = cqrs.QueryType("current_interval")
-	QueryTypeCurrentIntervalsList = cqrs.QueryType("current_intervals_list")
-	QueryTypeEquipmentTimeline    = cqrs.QueryType("equipment_timelime")
+	QueryTypeLinesList               = cqrs.QueryType("lines_list")
+	QueryTypeLineTopology            = cqrs.QueryType("line_topology")
+	QueryTypeCurrentWorkshift        = cqrs.QueryType("current_workshift")
+	QueryTypeCurrentInterval         = cqrs.QueryType("current_interval")
+	QueryTypeCurrentIntervalsList    = cqrs.QueryType("current_intervals_list")
+	QueryTypeEquipmentTimeline       = cqrs.QueryType("equipment_timelime")
+	QueryTypeUnqualifiedDowntimes    = cqrs.QueryType("unqualified_downtimes")
+	QueryTypeEquipmentSpecifications = cqrs.QueryType("equipment_specifications")
+	QueryTypeWorkshiftsList          = cqrs.QueryType("workshifts_list")
+	QueryTypeLineMetrics             = cqrs.QueryType("line_metrics")
+	QueryTypeWorkshiftTimeline       = cqrs.QueryType("workshift_timeline")
 )
 
 type LinesListQuery struct{}
@@ -59,4 +62,48 @@ type EquipmentTimelineQuery struct {
 
 func (q EquipmentTimelineQuery) Type() cqrs.QueryType {
 	return QueryTypeEquipmentTimeline
+}
+
+type UnqualifiedDowntimesQuery struct {
+	WorkshiftID string
+	EquipmentID string
+}
+
+func (q UnqualifiedDowntimesQuery) Type() cqrs.QueryType {
+	return QueryTypeUnqualifiedDowntimes
+}
+
+type EquipmentSpecificationsQuery struct {
+	EquipmentID string
+}
+
+func (q EquipmentSpecificationsQuery) Type() cqrs.QueryType {
+	return QueryTypeEquipmentSpecifications
+}
+
+type WorkshiftsListQuery struct {
+	Start time.Time
+	End   time.Time
+}
+
+func (q WorkshiftsListQuery) Type() cqrs.QueryType {
+	return QueryTypeWorkshiftsList
+}
+
+type LineMetricsQuery struct {
+	LineID      string
+	WorkshiftID string
+}
+
+func (q LineMetricsQuery) Type() cqrs.QueryType {
+	return QueryTypeLineMetrics
+}
+
+type WorkshiftTimelineQuery struct {
+	WorkshiftID string
+	LineID      string
+}
+
+func (q WorkshiftTimelineQuery) Type() cqrs.QueryType {
+	return QueryTypeWorkshiftTimeline
 }

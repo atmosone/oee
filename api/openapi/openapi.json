@@ -38,9 +38,6 @@
     },
     {
       "name": "queries"
-    },
-    {
-      "name": "apexcharts"
     }
   ],
   "paths": {
@@ -543,6 +540,53 @@
         "security": []
       }
     },
+    "/intervals/queries/workshift_timeline": {
+      "get": {
+        "summary": "WorkshiftTimeline",
+        "deprecated": false,
+        "description": "",
+        "operationId": "workshift_timeline",
+        "tags": [
+          "queries",
+          "intervals",
+          "workshifts"
+        ],
+        "parameters": [
+          {
+            "name": "workshift_id",
+            "in": "query",
+            "description": "Workshift id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/WorkshiftID"
+            }
+          },
+          {
+            "name": "line_id",
+            "in": "query",
+            "description": "Line id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/LineID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Timeline"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
     "/lines/queries/list": {
       "get": {
         "summary": "LinesList",
@@ -662,18 +706,6 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "properties": {}
-              },
-              "examples": {}
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "description": "",
@@ -683,7 +715,8 @@
                   "$ref": "#/components/schemas/CurrentInterval"
                 }
               }
-            }
+            },
+            "headers": {}
           }
         },
         "security": []
@@ -716,18 +749,17 @@
         "security": []
       }
     },
-    "/api/intervals/queries/apexcharts_timeline": {
+    "/intervals/queries/unqualified_downtimes": {
       "get": {
-        "summary": "ApexchartsEquipmentTimeline",
+        "summary": "UnqualifiedDowntimes",
         "deprecated": false,
         "description": "",
-        "operationId": "apexcharts_timeline",
+        "operationId": "unqualified_downtimes",
         "tags": [
           "queries",
           "equipment",
-          "workshifts",
           "intervals",
-          "apexcharts"
+          "qualification"
         ],
         "parameters": [
           {
@@ -739,6 +771,47 @@
               "$ref": "#/components/schemas/WorkshiftID"
             }
           },
+          {
+            "name": "equipmet_id",
+            "in": "query",
+            "description": "Equipment id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EquipmentID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnqualifiedDowntime"
+                  }
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/specifications/queries/equipment_specifications": {
+      "get": {
+        "summary": "EquipmentSpecifications",
+        "deprecated": false,
+        "description": "",
+        "operationId": "equipment_specifications",
+        "tags": [
+          "queries",
+          "equipment",
+          "specifications"
+        ],
+        "parameters": [
           {
             "name": "equipment_id",
             "in": "query",
@@ -757,24 +830,104 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ApexchartsTimeline"
+                    "$ref": "#/components/schemas/EquipmentSpecification"
                   }
                 }
               }
-            },
-            "headers": {}
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/workshifts/queries/list": {
+      "get": {
+        "summary": "WorkshiftsList",
+        "deprecated": false,
+        "description": "",
+        "operationId": "workshift_list",
+        "tags": [
+          "queries",
+          "workshifts"
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "description": "start",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           },
-          "404": {
+          {
+            "name": "end",
+            "in": "query",
+            "description": "end",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {}
+                  "$ref": "#/components/schemas/WorkshiftsList"
                 }
               }
-            },
-            "headers": {}
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/lines/queries/metrics": {
+      "get": {
+        "summary": "LineMetrics",
+        "deprecated": false,
+        "description": "",
+        "operationId": "line_metrics",
+        "tags": [
+          "queries",
+          "lines",
+          "workshifts"
+        ],
+        "parameters": [
+          {
+            "name": "line_id",
+            "in": "query",
+            "description": "Line id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/LineID"
+            }
+          },
+          {
+            "name": "workshift_id",
+            "in": "query",
+            "description": "Workshift id",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/WorkshiftID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineMetrics"
+                }
+              }
+            }
           }
         },
         "security": []
@@ -1048,6 +1201,10 @@
             "$ref": "#/components/schemas/SpecificationID",
             "description": "Specification id"
           },
+          "modification": {
+            "$ref": "#/components/schemas/QualificationModification",
+            "description": "Qualification modification"
+          },
           "comment": {
             "$ref": "#/components/schemas/QualificationComment",
             "description": "Qualification comment"
@@ -1056,13 +1213,22 @@
         "required": [
           "downtime_id",
           "specification_id",
-          "comment"
+          "comment",
+          "modification"
         ],
         "description": "Command to qualify downtime"
       },
       "IntervalID": {
         "type": "string",
         "description": "Worktime id"
+      },
+      "QualificationModification": {
+        "type": "string",
+        "enum": [
+          "planned",
+          "unplanned"
+        ],
+        "description": "Qualification modification"
       },
       "QualificationComment": {
         "type": "string",
@@ -1599,6 +1765,115 @@
         ],
         "description": "Worktime status"
       },
+      "Timeline": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineGroup"
+            },
+            "description": "Timeline groups"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineItem"
+            },
+            "description": "Timeline items"
+          },
+          "min": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timeline min time"
+          },
+          "max": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timeline max time"
+          }
+        },
+        "required": [
+          "groups",
+          "items",
+          "min",
+          "max"
+        ],
+        "description": "Timeline"
+      },
+      "TimelineGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Group id"
+          },
+          "className": {
+            "type": "string",
+            "description": "Group class name"
+          },
+          "content": {
+            "type": "string",
+            "description": "Group content"
+          },
+          "title": {
+            "type": "string",
+            "description": "Group title"
+          }
+        },
+        "required": [
+          "id",
+          "content",
+          "className",
+          "title"
+        ],
+        "description": "Timeline group"
+      },
+      "TimelineItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Item id"
+          },
+          "className": {
+            "type": "string",
+            "description": "Item class name"
+          },
+          "content": {
+            "type": "string",
+            "description": "Item content"
+          },
+          "group": {
+            "type": "string",
+            "description": "Item group"
+          },
+          "title": {
+            "type": "string",
+            "description": "Item title"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Item start time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Item end time"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "start",
+          "end",
+          "content",
+          "className",
+          "title"
+        ],
+        "description": "Timeline item"
+      },
       "LinesList": {
         "type": "array",
         "items": {
@@ -1714,51 +1989,140 @@
         },
         "description": "Current intervals list"
       },
-      "ApexchartsTimeline": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "description": "Timeline name",
-            "$ref": "#/components/schemas/IntervalCategory"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ApexchartsTimelineBar"
-            },
-            "description": "Timeline data"
-          }
-        },
-        "required": [
-          "name",
-          "data"
-        ]
-      },
-      "ApexchartsTimelineBar": {
+      "UnqualifiedDowntime": {
         "type": "object",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/IntervalID",
-            "description": "Interval id"
+            "description": "Unqualified downtime id"
           },
-          "x": {
-            "description": "Bar category",
-            "$ref": "#/components/schemas/EquipmentName"
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Unqualified downtime started at"
           },
-          "y": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "description": "Bar interval values"
-            },
-            "description": "Bar interval"
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Unqualified downtime finished at"
+          },
+          "duration": {
+            "type": "string",
+            "description": "Unqualified downtime duration"
           }
         },
         "required": [
-          "x",
-          "y",
+          "id",
+          "duration",
+          "started_at",
+          "finished_at"
+        ],
+        "description": "Unqualified downtime"
+      },
+      "EquipmentSpecification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SpecificationID",
+            "description": "Equipment specification id"
+          },
+          "description": {
+            "$ref": "#/components/schemas/SpecificationDescription",
+            "description": "Equipment specification description"
+          }
+        },
+        "required": [
+          "id",
+          "description"
+        ],
+        "description": "Equipment specification"
+      },
+      "WorkshiftsList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/WorkshiftsListItem"
+        },
+        "description": "Workshifts list"
+      },
+      "WorkshiftsListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/WorkshiftID",
+            "description": "Workshift id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/WorkshiftName",
+            "description": "Workshift name"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Workshift started at"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Workshift finished ar"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "started_at",
+          "finished_at"
+        ],
+        "description": "Workshifts list item"
+      },
+      "LineMetrics": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/EquipmentMetrics"
+        },
+        "description": "Line metrics"
+      },
+      "EquipmentMetrics": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EquipmentID",
+            "description": "Equipment id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/EquipmentName",
+            "description": "Equipment name"
+          },
+          "category": {
+            "$ref": "#/components/schemas/EquipmentCategory",
+            "description": "Equipment category"
+          },
+          "availability": {
+            "type": "number",
+            "description": "Equipment availability"
+          },
+          "performance": {
+            "type": "number",
+            "description": "Equipment performance"
+          },
+          "quality": {
+            "type": "number",
+            "description": "Equipment quality"
+          },
+          "oee": {
+            "type": "number",
+            "description": "Equipment OEE"
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "availability",
+          "performance",
+          "quality",
+          "oee",
           "id"
-        ]
+        ],
+        "description": "Equipment metrics"
       }
     },
     "responses": {},

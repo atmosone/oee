@@ -19,7 +19,10 @@ import (
 	"github.com/atmosone/oee/internal/adapters/openapi/services"
 	"github.com/atmosone/oee/internal/adapters/postgres"
 	"github.com/atmosone/oee/internal/commands"
+	"github.com/atmosone/oee/internal/components"
 	"github.com/atmosone/oee/internal/queries"
+	"github.com/atmosone/oee/web"
+	"github.com/atmosone/oee/web/src/widgets"
 	_ "github.com/lib/pq"
 )
 
@@ -126,12 +129,31 @@ func main() {
 	app.OnQuery(queries.QueryTypeCurrentInterval, postgres.CurrentInterval(db))
 	app.OnQuery(queries.QueryTypeCurrentWorkshift, postgres.CurrentWorkshift(db))
 	app.OnQuery(queries.QueryTypeCurrentIntervalsList, postgres.CurrentIntervalsList(db))
-	app.OnQuery(queries.QueryTypeEquipmentTimeline, postgres.EquipmentTimeline(db))
-	app.Build(postgres.NewWorkshiftsIntervalsProjection(logger, db))
+	app.OnQuery(queries.QueryTypeWorkshiftTimeline, postgres.WorkshiftTimeline(db))
+	app.OnQuery(queries.QueryTypeUnqualifiedDowntimes, postgres.UnqualifiedDowntimes(db))
+	app.OnQuery(queries.QueryTypeEquipmentSpecifications, postgres.EquipmentSpecifications(db))
+	app.OnQuery(queries.QueryTypeWorkshiftsList, postgres.WorkshiftsList(db))
+	app.OnQuery(queries.QueryTypeLineMetrics, postgres.LineMetrics(db))
+	// app.Build(postgres.NewWorkshiftsIntervalsProjection(logger, db))
+	app.Build(postgres.NewUnqualifiedDowntimesBuilder(1*time.Minute, logger, db))
 	app.Build(postgres.NewWorkshiftProductionCounter(logger, db))
 	app.Build(postgres.NewOeeMetricsBuilder(logger, db))
+	// Install timeline component
+	if err := components.UseTimelines(app, logger, db); err != nil {
+		return
+	}
 
 	router := http.NewServeMux()
+	router.Handle(web.UI())
+
+	qualityMetrics, err := widgets.InstallQualityMetricsWidget(logger, db)
+	if err != nil {
+		logger.ErrorContext(ctx, "failed to install quality metrics widget",
+			slog.Any("error", err))
+		return
+	}
+	app.Build(qualityMetrics)
+	qualityMetrics.Attach(router, "/oee/api")
 	server := &http.Server{
 		Addr: ":8880",
 		Handler: openapi.New(router,

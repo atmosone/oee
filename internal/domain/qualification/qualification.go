@@ -14,6 +14,7 @@ var (
 	ErrSpecificationNotFound      = errors.New("qualification: specification not found")
 	ErrDowntimeNotFound           = errors.New("qualifications: downtime not found")
 	ErrEquipmentConflict          = errors.New("qualification: equipment conflict")
+	ErrUnknownModification        = errors.New("qualification: unknown modification")
 	ErrForbiddenSpecification     = errors.New("qualification: forbidden specification")
 	ErrSpecificationNotExists     = errors.New("qualification: specification not exits")
 	ErrDeprecatedSpecification    = errors.New("qualification: deprecated specification")
@@ -77,9 +78,17 @@ func (q *Qualification) CreateRule(specification Specification) error {
 
 type Comment string
 
+type Modification string
+
+const (
+	ModificationPlanned   = Modification("planned")
+	ModificationUnplanned = Modification("unplanned")
+)
+
 func (q *Qualification) QualifyDowntime(
 	downtime Downtime,
 	specificationID specifications.ID,
+	modification Modification,
 	comment Comment,
 ) error {
 	if downtime.EquipmentID != q.EquipmentID {
@@ -93,9 +102,14 @@ func (q *Qualification) QualifyDowntime(
 	} else if specification.IsDeprecated() {
 		return ErrDeprecatedSpecification
 	}
+	if modification != ModificationPlanned &&
+		modification != ModificationUnplanned {
+		return ErrUnknownModification
+	}
 	q.Events = append(q.Events, DowntimeQualifiedEvent{
 		DowntimeID:      string(downtime.ID),
 		SpecificationID: string(specificationID),
+		Modification:    string(modification),
 		Comment:         string(comment),
 	})
 	return nil

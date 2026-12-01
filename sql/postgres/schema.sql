@@ -1,3 +1,5 @@
+-- Write side
+
 CREATE TABLE IF NOT EXISTS equipment (
     id TEXT PRIMARY KEY,
     name VARCHAR(125) NOT NULL,
@@ -57,8 +59,18 @@ CREATE TABLE IF NOT EXISTS qualification_rules (
 CREATE TABLE IF NOT EXISTS downtimes_qualifications (
     downtime_id TEXT PRIMARY KEY REFERENCES intervals(id),
     specification_id TEXT NOT NULL REFERENCES specifications(id),
+    modification VARCHAR(64) NOT NULL,
     comment VARCHAR(255) NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS production (
+    interval_id TEXT NOT NULL REFERENCES intervals(id),
+    category TEXT NOT NULL,
+    amount BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (interval_id, category)
+);
+
+-- Query Side
 
 CREATE TABLE IF NOT EXISTS workshifts_intervals (
     workshift_id TEXT NOT NULL REFERENCES workshifts(id),
@@ -69,13 +81,6 @@ CREATE TABLE IF NOT EXISTS workshifts_intervals (
 
 CREATE INDEX IF NOT EXISTS workshift_equipment_intervals_idx 
 ON workshifts_intervals (workshift_id, equipment_id);
-
-CREATE TABLE IF NOT EXISTS production (
-    interval_id TEXT NOT NULL REFERENCES intervals(id),
-    category TEXT NOT NULL,
-    amount BIGINT NOT NULL DEFAULT 0,
-    PRIMARY KEY (interval_id, category)
-);
 
 CREATE TABLE IF NOT EXISTS workshifts_production (
     workshift_id TEXT NOT NULL REFERENCES workshifts(id),
@@ -94,3 +99,22 @@ CREATE TABLE IF NOT EXISTS oee_metrics (
     oee DOUBLE PRECISION NOT NULL DEFAULT 0,
     PRIMARY KEY (workshift_id, equipment_id)
 );
+
+CREATE TABLE IF NOT EXISTS unqualified_downtimes (
+    downtime_id  TEXT PRIMARY KEY REFERENCES intervals (id),
+    equipment_id TEXT NOT NULL REFERENCES equipment (id)
+);
+
+CREATE INDEX IF NOT EXISTS equipment_unqualified_downimes_idx 
+ON unqualified_downtimes (equipment_id);
+
+-- 3NF Read Side
+CREATE TABLE IF NOT EXISTS workshift_allocations (
+    workshift_id TEXT NOT NULL REFERENCES workshifts (id) ON DELETE CASCADE,
+    interval_id TEXT NOT NULL REFERENCES intervals (id) ON DELETE CASCADE,
+    allocation BIGINT NOT NULL,
+    PRIMARY KEY (workshift_id, interval_id)
+);
+
+CREATE INDEX IF NOT EXISTS interval_allocation_idx 
+ON workshift_allocations (interval_id);

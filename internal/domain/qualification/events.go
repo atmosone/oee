@@ -31,6 +31,7 @@ func (e RuleRemovedEvent) Type() cqrs.EventType {
 type DowntimeQualifiedEvent struct {
 	DowntimeID      string
 	SpecificationID string
+	Modification    string
 	Comment         string
 }
 

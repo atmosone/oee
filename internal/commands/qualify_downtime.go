@@ -12,9 +12,10 @@ import (
 const CommandTypeQualifyDowntime = cqrs.CommandType("qualify_downtime")
 
 type QualifyDowntimeCommand struct {
-	DowntimeID      intervals.ID          `json:"downtime_id"`
-	SpecificationID specifications.ID     `json:"specification_id"`
-	Comment         qualification.Comment `json:"comment"`
+	DowntimeID      intervals.ID               `json:"downtime_id"`
+	SpecificationID specifications.ID          `json:"specification_id"`
+	Modification    qualification.Modification `json:"modification"`
+	Comment         qualification.Comment      `json:"comment"`
 }
 
 func (c QualifyDowntimeCommand) Type() cqrs.CommandType {
@@ -40,6 +41,7 @@ func QualifyDowntime(repository QualifyDowntimeRepositoryPort) cqrs.CommandHandl
 		}
 		if err := qualification.QualifyDowntime(downtime,
 			cmd.SpecificationID,
+			cmd.Modification,
 			cmd.Comment,
 		); err != nil {
 			return nil, err

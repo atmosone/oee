@@ -70,7 +70,7 @@ func (qr *QualificationReader) Qualification(ctx context.Context, id equipment.I
 		Specifications: make(map[specifications.ID]qualification.Specification),
 	}
 	rows, err := qr.db.QueryContext(ctx,
-		`SELECT FROM s.id, s.deprecated FROM specifications s
+		`SELECT s.id, s.deprecated FROM specifications s
 		JOIN qualification_rules qr ON qr.specification_id = s.id
 		WHERE qr.equipment_id = $1;`,
 		id,

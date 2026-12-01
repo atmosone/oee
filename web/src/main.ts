@@ -1,3 +1,9 @@
+if (!Array.prototype.toSorted) {
+  Array.prototype.toSorted = function <T>(this: T[], compareFn?: (a: T, b: T) => number): T[] {
+    return [...this].sort(compareFn)
+  }
+}
+
 import 'vuetify/styles'
 import '@mdi/font/css/materialdesignicons.css'
 import { createApp } from 'vue'
@@ -5,7 +11,6 @@ import App from './App.vue'
 import {createVuetify} from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
-
 
 import { createRouter, createWebHistory } from 'vue-router'
 import { createPinia } from 'pinia'
@@ -17,37 +22,19 @@ const router = createRouter({
   routes: [
     {
       path: "/", 
-      component: () => import('@/screens/StartPage.vue')
+      component: () => import('@/screens/Home.vue')
     },
     {
-      path: "/equipment", 
-      component: () => import('@/screens/EquipmentsScreen.vue'),
-      children: [
-        {
-          path: ":id",
-          component: () => import('@/screens/EquipmentScreen.vue'),
-        }
-      ]
+      path: "/workshift/:equipment_id",
+      component: () => import('@/screens/Workshift.vue')
     },
     {
-      path: "/lines", 
-      component: () => import('@/screens/LinesScreen.vue'),
-      children: [
-        {
-          path: ":id",
-          component: () => import('@/screens/LineScreen.vue'),
-        }
-      ]
+      path: "/qualification",
+      component: () => import('@/screens/Qualification.vue'),
     },
     {
-      path: "/specifications", 
-      component: () => import('@/screens/SpecificationsScreen.vue'),
-      children: [
-        {
-          path: ":id",
-          component: () => import('@/screens/SpecificationScreen.vue'),
-        }
-      ]
+      path: "/analytics",
+      component: () => import('@/screens/Analytics.vue'),
     },
   ],
 })
@@ -56,8 +43,8 @@ const vuetify = createVuetify({
     components,
     directives,
     theme: {
-      defaultTheme: 'light'
-    }
+      defaultTheme: 'dark',
+    },
 })
 
 const app = createApp(App)

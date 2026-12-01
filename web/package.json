@@ -13,13 +13,16 @@
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/",
-    "api": "npx openapi-typescript ../api/openapi/openapi.json -o ./src/api.ts"
+    "quality-metrics-widget-api": "npx openapi-typescript ./src/widgets/quality/openapi/openapi.json -o ./src/widgets/quality/openapi/openapi.ts"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",
     "apexcharts": "^8.8.2",
+    "core-js": "^3.51.0",
     "openapi-fetch": "^0.17.0",
     "pinia": "^4.0.3",
+    "vis-data": "^8.0.6",
+    "vis-timeline": "^8.5.6",
     "vue": "^3.5.42",
     "vue-router": "^5.3.1",
     "vue3-apexcharts": "^1.11.3",

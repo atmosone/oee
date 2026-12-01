@@ -29,7 +29,7 @@ func New(
 			ViewService:       view,
 		},
 		openapi.StdHTTPServerOptions{
+			BaseURL:    "/oee/api",
 			BaseRouter: router,
-			BaseURL:    "/api",
 		})
 }

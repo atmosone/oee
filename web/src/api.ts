@@ -321,6 +321,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/intervals/queries/workshift_timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** WorkshiftTimeline */
+        get: operations["workshift_timeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/queries/list": {
         parameters: {
             query?: never;
@@ -421,15 +438,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/intervals/queries/apexcharts_timeline": {
+    "/intervals/queries/unqualified_downtimes": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** ApexchartsEquipmentTimeline */
-        get: operations["apexcharts_timeline"];
+        /** UnqualifiedDowntimes */
+        get: operations["unqualified_downtimes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/specifications/queries/equipment_specifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** EquipmentSpecifications */
+        get: operations["equipment_specifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workshifts/queries/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** WorkshiftsList */
+        get: operations["workshift_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/queries/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** LineMetrics */
+        get: operations["line_metrics"];
         put?: never;
         post?: never;
         delete?: never;
@@ -775,6 +843,57 @@ export interface components {
          * @enum {string}
          */
         IntervalStatus: "active" | "finished";
+        /** @description Timeline */
+        Timeline: {
+            /** @description Timeline groups */
+            groups: components["schemas"]["TimelineGroup"][];
+            /** @description Timeline items */
+            items: components["schemas"]["TimelineItem"][];
+            /**
+             * Format: date-time
+             * @description Timeline min time
+             */
+            min: string;
+            /**
+             * Format: date-time
+             * @description Timeline max time
+             */
+            max: string;
+        };
+        /** @description Timeline group */
+        TimelineGroup: {
+            /** @description Group id */
+            id: string;
+            /** @description Group class name */
+            className: string;
+            /** @description Group content */
+            content: string;
+            /** @description Group title */
+            title: string;
+        };
+        /** @description Timeline item */
+        TimelineItem: {
+            /** @description Item id */
+            id: string;
+            /** @description Item class name */
+            className: string;
+            /** @description Item content */
+            content: string;
+            /** @description Item group */
+            group: string;
+            /** @description Item title */
+            title: string;
+            /**
+             * Format: date-time
+             * @description Item start time
+             */
+            start: string;
+            /**
+             * Format: date-time
+             * @description Item end time
+             */
+            end: string;
+        };
         /** @description Lines list */
         LinesList: components["schemas"]["LinesListItem"][];
         /** @description Lines list item */
@@ -823,19 +942,67 @@ export interface components {
         };
         /** @description Current intervals list */
         CurrentIntervalsList: components["schemas"]["CurrentInterval"][];
-        ApexchartsTimeline: {
-            /** @description Timeline name */
-            name: components["schemas"]["IntervalCategory"];
-            /** @description Timeline data */
-            data: components["schemas"]["ApexchartsTimelineBar"][];
-        };
-        ApexchartsTimelineBar: {
-            /** @description Interval id */
+        /** @description Unqualified downtime */
+        UnqualifiedDowntime: {
+            /** @description Unqualified downtime id */
             id: components["schemas"]["IntervalID"];
-            /** @description Bar category */
-            x: components["schemas"]["EquipmentName"];
-            /** @description Bar interval */
-            y: number[];
+            /**
+             * Format: date-time
+             * @description Unqualified downtime started at
+             */
+            started_at: string;
+            /**
+             * Format: date-time
+             * @description Unqualified downtime finished at
+             */
+            finished_at: string;
+            /** @description Unqualified downtime duration */
+            duration: string;
+        };
+        /** @description Equipment specification */
+        EquipmentSpecification: {
+            /** @description Equipment specification id */
+            id: components["schemas"]["SpecificationID"];
+            /** @description Equipment specification description */
+            description: components["schemas"]["SpecificationDescription"];
+        };
+        /** @description Workshifts list */
+        WorkshiftsList: components["schemas"]["WorkshiftsListItem"][];
+        /** @description Workshifts list item */
+        WorkshiftsListItem: {
+            /** @description Workshift id */
+            id: components["schemas"]["WorkshiftID"];
+            /** @description Workshift name */
+            name: components["schemas"]["WorkshiftName"];
+            /**
+             * Format: date-time
+             * @description Workshift started at
+             */
+            started_at: string;
+            /**
+             * Format: date-time
+             * @description Workshift finished ar
+             */
+            finished_at: string;
+        };
+        /** @description Line metrics */
+        LineMetrics: components["schemas"]["EquipmentMetrics"][];
+        /** @description Equipment metrics */
+        EquipmentMetrics: {
+            /** @description Equipment id */
+            id: components["schemas"]["EquipmentID"];
+            /** @description Equipment name */
+            name: components["schemas"]["EquipmentName"];
+            /** @description Equipment category */
+            category: components["schemas"]["EquipmentCategory"];
+            /** @description Equipment availability */
+            availability: number;
+            /** @description Equipment performance */
+            performance: number;
+            /** @description Equipment quality */
+            quality: number;
+            /** @description Equipment OEE */
+            oee: number;
         };
     };
     responses: never;
@@ -1180,6 +1347,30 @@ export interface operations {
             };
         };
     };
+    workshift_timeline: {
+        parameters: {
+            query: {
+                /** @description Workshift id */
+                workshift_id: components["schemas"]["WorkshiftID"];
+                /** @description Line id */
+                line_id: components["schemas"]["LineID"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Timeline"];
+                };
+            };
+        };
+    };
     lines_list: {
         parameters: {
             query?: never;
@@ -1258,11 +1449,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "multipart/form-data": Record<string, never>;
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -1293,11 +1480,33 @@ export interface operations {
             };
         };
     };
-    apexcharts_timeline: {
+    unqualified_downtimes: {
         parameters: {
             query: {
                 /** @description Workshift id */
                 workshift_id: components["schemas"]["WorkshiftID"];
+                /** @description Equipment id */
+                equipmet_id: components["schemas"]["EquipmentID"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnqualifiedDowntime"][];
+                };
+            };
+        };
+    };
+    equipment_specifications: {
+        parameters: {
+            query: {
                 /** @description Equipment id */
                 equipment_id: components["schemas"]["EquipmentID"];
             };
@@ -1312,15 +1521,55 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApexchartsTimeline"][];
+                    "application/json": components["schemas"]["EquipmentSpecification"][];
                 };
             };
-            404: {
+        };
+    };
+    workshift_list: {
+        parameters: {
+            query: {
+                /** @description start */
+                start: string;
+                /** @description end */
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/octet-stream": Record<string, never>;
+                    "application/json": components["schemas"]["WorkshiftsList"];
+                };
+            };
+        };
+    };
+    line_metrics: {
+        parameters: {
+            query: {
+                /** @description Line id */
+                line_id: components["schemas"]["LineID"];
+                /** @description Workshift id */
+                workshift_id?: components["schemas"]["WorkshiftID"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineMetrics"];
                 };
             };
         };

@@ -10,6 +10,7 @@ import (
 	"github.com/atmosone/cqrs"
 	"github.com/atmosone/oee/internal/domain/intervals"
 	"github.com/atmosone/oee/internal/domain/production"
+	"github.com/atmosone/oee/internal/domain/qualification"
 	"github.com/atmosone/oee/internal/domain/workshifts"
 	"github.com/atmosone/oee/internal/views/analytics"
 )
@@ -254,5 +255,65 @@ func NewOeeMetricsBuilder(
 	return &OeeMetricsBuilder{
 		logger: logger,
 		db:     db,
+	}
+}
+
+type UnqualifiedDowntimesBuilder struct {
+	threshold time.Duration
+	logger    *slog.Logger
+	db        *sql.DB
+}
+
+// HandleEvent implements [cqrs.Projection].
+func (udb *UnqualifiedDowntimesBuilder) HandleEvent(ctx context.Context, e cqrs.Event) {
+	const op = "adapters.postgres.projections.UnqualifiedDowntimesBuilder.HandleEvent"
+	switch event := e.(type) {
+	case intervals.FinishedEvent:
+		if event.Category != string(intervals.CategoryDowntime) {
+			return
+		}
+		if event.Duration < udb.threshold {
+			return
+		}
+		if _, err := udb.db.ExecContext(ctx,
+			`INSERT INTO unqualified_downtimes (equipment_id, downtime_id) VALUES ($1, $2);`,
+			event.EquipmentID, event.ID,
+		); err != nil {
+			udb.logger.ErrorContext(ctx, "failed to update projection",
+				slog.String("op", op),
+				slog.String("downtime_id", event.ID),
+				slog.String("equipment_id", event.EquipmentID),
+				slog.Any("error", err))
+		}
+	case qualification.DowntimeQualifiedEvent:
+		if _, err := udb.db.ExecContext(ctx,
+			`DELETE FROM unqualified_downtimes WHERE downtime_id = $1;`,
+			event.DowntimeID,
+		); err != nil {
+			udb.logger.ErrorContext(ctx, "failed to update projection",
+				slog.String("op", op),
+				slog.String("downtime_id", event.DowntimeID),
+				slog.Any("error", err))
+		}
+	}
+}
+
+// Types implements [cqrs.Projection].
+func (udb *UnqualifiedDowntimesBuilder) Types() []cqrs.EventType {
+	return []cqrs.EventType{
+		intervals.EventTypeFinished,
+		qualification.EventTypeDowntimeQualified,
+	}
+}
+
+func NewUnqualifiedDowntimesBuilder(
+	threshold time.Duration,
+	logger *slog.Logger,
+	db *sql.DB,
+) *UnqualifiedDowntimesBuilder {
+	return &UnqualifiedDowntimesBuilder{
+		threshold: threshold,
+		logger:    logger,
+		db:        db,
 	}
 }

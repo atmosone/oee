@@ -10,6 +10,7 @@ import (
 	"github.com/atmosone/cqrs"
 	"github.com/atmosone/oee/internal/queries"
 	"github.com/atmosone/oee/internal/views"
+	"github.com/atmosone/oee/internal/views/timelines"
 	"github.com/atmosone/oee/pkg/openapi"
 )
 
@@ -99,23 +100,91 @@ func (s *ViewService) LinesList(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(res)
 }
 
-// ApexchartsTimeline implements [openapi.ServerInterface].
-func (s *ViewService) ApexchartsTimeline(w http.ResponseWriter, r *http.Request, params openapi.ApexchartsTimelineParams) {
-	res, err := s.app.HandleQuery(r.Context(), queries.EquipmentTimelineQuery{
+// UnqualifiedDowntimes implements [openapi.ServerInterface].
+func (s *ViewService) UnqualifiedDowntimes(w http.ResponseWriter, r *http.Request, params openapi.UnqualifiedDowntimesParams) {
+	res, err := s.app.HandleQuery(r.Context(), queries.UnqualifiedDowntimesQuery{
 		WorkshiftID: params.WorkshiftId,
-		EquipmentID: params.EquipmentId,
+		EquipmentID: params.EquipmetId,
 	})
 	if err != nil {
-		if errors.Is(err, queries.ErrNotFound) {
-			w.WriteHeader(http.StatusNotFound)
-			return
-		}
 		s.logger.Error("failed to read", slog.Any("error", err))
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	data := res.(views.Timeline)
+	data := res.([]views.UnqualifiedDowntime)
+	payload := make([]openapi.UnqualifiedDowntime, len(data))
+	for i, item := range data {
+		payload[i] = openapi.UnqualifiedDowntime{
+			Id:         item.ID,
+			StartedAt:  item.StartedAt,
+			FinishedAt: item.FinishedAt,
+			Duration:   item.Duration.String(),
+		}
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(data.ApexchartsTimeline(time.Now()))
+	json.NewEncoder(w).Encode(payload)
+}
+
+// EquipmentSpecifications implements [openapi.ServerInterface].
+func (s *ViewService) EquipmentSpecifications(w http.ResponseWriter, r *http.Request, params openapi.EquipmentSpecificationsParams) {
+	res, err := s.app.HandleQuery(r.Context(), queries.EquipmentSpecificationsQuery{
+		EquipmentID: params.EquipmentId,
+	})
+	if err != nil {
+		s.logger.Error("failed to read", slog.Any("error", err))
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(res)
+}
+
+// WorkshiftList implements [openapi.ServerInterface].
+func (s *ViewService) WorkshiftList(w http.ResponseWriter, r *http.Request, params openapi.WorkshiftListParams) {
+	res, err := s.app.HandleQuery(r.Context(), queries.WorkshiftsListQuery{
+		Start: params.Start.UTC(),
+		End:   params.End.UTC(),
+	})
+	if err != nil {
+		s.logger.Error("failed to read", slog.Any("error", err))
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(res)
+}
+
+// LineMetrics implements [openapi.ServerInterface].
+func (s *ViewService) LineMetrics(w http.ResponseWriter, r *http.Request, params openapi.LineMetricsParams) {
+	res, err := s.app.HandleQuery(r.Context(), queries.LineMetricsQuery{
+		LineID:      params.LineId,
+		WorkshiftID: *params.WorkshiftId,
+	})
+	if err != nil {
+		s.logger.Error("failed to read", slog.Any("error", err))
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(res)
+}
+
+// WorkshiftTimeline implements [openapi.ServerInterface].
+func (s *ViewService) WorkshiftTimeline(w http.ResponseWriter, r *http.Request, params openapi.WorkshiftTimelineParams) {
+	res, err := s.app.HandleQuery(r.Context(), queries.WorkshiftTimelineQuery{
+		WorkshiftID: params.WorkshiftId,
+		LineID:      params.LineId,
+	})
+	if err != nil {
+		s.logger.Error("failed to read", slog.Any("error", err))
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(res.(timelines.Timeline).ToOpenAPI(time.Now()))
 }

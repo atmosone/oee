@@ -11,6 +11,9 @@ export default defineConfig({
     vue(),
     vueDevTools(),
   ],
+  build: {
+    target: "chrome80"
+  },
   server: {
     proxy: {
       "/oee/api": {target: "http://localhost:8880"}

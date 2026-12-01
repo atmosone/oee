@@ -25,7 +25,7 @@ func UI() (string, http.Handler) {
 }
 
 func API(target *url.URL) (string, http.Handler) {
-	return "/oee/api/", http.StripPrefix("/oee/",
+	return "/oee/api/", http.StripPrefix("/oee/api",
 		httputil.NewSingleHostReverseProxy(target),
 	)
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/atmosone/cqrs"
 	"github.com/atmosone/oee/internal/domain/equipment"
@@ -75,6 +76,7 @@ func (c *Counter) Increase(growth Production) error {
 		Category:    string(c.Production.Category),
 		Amount:      int64(c.Production.Amount),
 		Growth:      int64(growth.Amount),
+		IncreasedAt: time.Now().UTC(),
 	})
 	return nil
 }
@@ -84,11 +86,12 @@ const (
 )
 
 type IncreasedEvent struct {
-	IntervalID  string `json:"interval_id"`
-	EquipmentID string `json:"equipment_id"`
-	Category    string `json:"category"`
-	Amount      int64  `json:"amount"`
-	Growth      int64  `json:"growth"`
+	IntervalID  string    `json:"interval_id"`
+	EquipmentID string    `json:"equipment_id"`
+	Category    string    `json:"category"`
+	Amount      int64     `json:"amount"`
+	Growth      int64     `json:"growth"`
+	IncreasedAt time.Time `json:"increased_at"`
 }
 
 func (e IncreasedEvent) Type() cqrs.EventType {
