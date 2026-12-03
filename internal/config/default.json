@@ -1,0 +1,13 @@
+{
+  "postgres": {
+    "dsn": "postgres://oee:asutp.win2019@172.16.10.191:5432/oee?sslmode=disable"
+  },
+  "logger": {
+    "level": "DEBUG"
+  },
+  "workstation": {
+    "dist": "/ui/dist/workstation",
+    "base": "/oee/workstation",
+    "port": 8882
+  }
+}

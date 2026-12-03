@@ -1,0 +1,632 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "core",
+    "description": "",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "commands"
+    }
+  ],
+  "paths": {
+    "/commands/create_specification": {
+      "post": {
+        "summary": "CreateSpecification",
+        "deprecated": false,
+        "description": "Creates new specification",
+        "operationId": "create_specification",
+        "tags": [
+          "commands"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSpecificationRequest"
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "$ref": "#/components/responses/Bad Request",
+            "description": ""
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": ""
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal Server Error",
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/commands/create_equipment": {
+      "post": {
+        "summary": "CreateEquipment",
+        "deprecated": false,
+        "description": "Creates new equipment",
+        "operationId": "create_equipment",
+        "tags": [
+          "commands"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEquipmentRequest"
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {}
+              }
+            }
+          },
+          "500": {
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/commands/create_line": {
+      "post": {
+        "summary": "CreateLine",
+        "deprecated": false,
+        "description": "Creates new line",
+        "operationId": "create_line",
+        "tags": [
+          "commands"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLineRequest"
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "$ref": "#/components/responses/Bad Request",
+            "description": ""
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": ""
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal Server Error",
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/commands/start_workshift": {
+      "post": {
+        "summary": "StartWorkshift",
+        "deprecated": false,
+        "description": "Starts new workshift",
+        "operationId": "start_workshift",
+        "tags": [
+          "commands"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartWorkshiftRequest"
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "$ref": "#/components/responses/Bad Request",
+            "description": ""
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal Server Error",
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/commands/start_interval": {
+      "post": {
+        "summary": "StartInterval",
+        "deprecated": false,
+        "description": "Starts new equipment interval",
+        "operationId": "start_interval",
+        "tags": [
+          "commands"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIntervalRequest"
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "$ref": "#/components/responses/Bad Request",
+            "description": ""
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal Server Error",
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/commands/qualify_downtime": {
+      "post": {
+        "summary": "QualifyDowntime",
+        "deprecated": false,
+        "description": "Qualifies downtime",
+        "operationId": "qualify_downtime",
+        "tags": [
+          "commands"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QualifyDowntimeRequest"
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "$ref": "#/components/responses/Bad Request",
+            "description": ""
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": ""
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal Server Error",
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/commands/create_qualification_rule": {
+      "post": {
+        "summary": "CreateQualificationRule",
+        "deprecated": false,
+        "description": "",
+        "operationId": "create_qualification_rule",
+        "tags": [
+          "commands"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQualificationRule"
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "$ref": "#/components/responses/Bad Request",
+            "description": ""
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": ""
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal Server Error",
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/commands/remove_qualification_rule": {
+      "post": {
+        "summary": "RemoveQualificationRule",
+        "deprecated": false,
+        "description": "Removes qualification rule",
+        "operationId": "remove_qualification_rule",
+        "tags": [
+          "commands"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveQualificationRule"
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "$ref": "#/components/responses/Bad Request",
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {}
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal Server Error",
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/commands/deprecate_specification": {
+      "post": {
+        "summary": "DeprecateSpecification",
+        "deprecated": false,
+        "description": "Deprecates sopecification",
+        "operationId": "deprecate_specification",
+        "tags": [
+          "commands"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeprecateSpecificationRequest"
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "$ref": "#/components/responses/Bad Request",
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {}
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal Server Error",
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateSpecificationRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Specification id"
+          },
+          "code": {
+            "type": "string",
+            "description": "Specification code"
+          },
+          "description": {
+            "type": "string",
+            "description": "Specification description"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "description"
+        ],
+        "description": "Request to create new specification"
+      },
+      "CreateEquipmentRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Equipment id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Equipment name"
+          },
+          "category": {
+            "type": "string",
+            "description": "Equipment category"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category"
+        ],
+        "description": "Request to create new equipment"
+      },
+      "CreateLineRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Line id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Line name"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "description": "Request to create new line"
+      },
+      "StartWorkshiftRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Workshift id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Workshift name"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Workshift started at"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "started_at"
+        ],
+        "description": "Request to start new workshift"
+      },
+      "StartIntervalRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Interval id"
+          },
+          "equipment_id": {
+            "type": "string",
+            "description": "Interval equipment id"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "downtime",
+              "worktime"
+            ],
+            "description": "Interval category"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Interval started at"
+          }
+        },
+        "required": [
+          "id",
+          "equipment_id",
+          "category",
+          "started_at"
+        ],
+        "description": "Request to start new interval"
+      },
+      "QualifyDowntimeRequest": {
+        "type": "object",
+        "properties": {
+          "downtime_id": {
+            "type": "string",
+            "description": "Downtime id"
+          },
+          "specification_id": {
+            "type": "string",
+            "description": "Specification id"
+          },
+          "modification": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "unplanned"
+            ],
+            "description": "Qualification modification"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Qualification comment"
+          }
+        },
+        "required": [
+          "downtime_id",
+          "specification_id",
+          "modification",
+          "comment"
+        ],
+        "description": "Request to qualify downtime"
+      },
+      "CreateQualificationRule": {
+        "type": "object",
+        "properties": {
+          "equipment_id": {
+            "type": "string",
+            "description": "Equipment id"
+          },
+          "specification_id": {
+            "type": "string",
+            "description": "Specification id"
+          }
+        },
+        "required": [
+          "equipment_id",
+          "specification_id"
+        ],
+        "description": "Request to create qualification rule"
+      },
+      "RemoveQualificationRule": {
+        "type": "object",
+        "properties": {
+          "equipment_id": {
+            "type": "string",
+            "description": "Equipment id"
+          },
+          "specification_id": {
+            "type": "string",
+            "description": "Specification id"
+          }
+        },
+        "required": [
+          "equipment_id",
+          "specification_id"
+        ],
+        "description": "Request to remove qualification rule"
+      },
+      "DeprecateSpecificationRequest": {
+        "type": "object",
+        "properties": {
+          "specification_id": {
+            "type": "string",
+            "description": "Specification id"
+          }
+        },
+        "required": [
+          "specification_id"
+        ],
+        "description": "Request to deprecate specification"
+      }
+    },
+    "responses": {
+      "Created": {
+        "description": "",
+        "content": {}
+      },
+      "Bad Request": {
+        "description": "",
+        "content": {
+          "application/octet-stream": {
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      },
+      "Internal Server Error": {
+        "description": "",
+        "content": {}
+      },
+      "Conflict": {
+        "description": "",
+        "content": {
+          "application/octet-stream": {
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {}
+  },
+  "servers": [],
+  "security": []
+}

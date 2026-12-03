@@ -2,33 +2,70 @@ package commands
 
 import (
 	"context"
+	"database/sql"
+	"fmt"
 
 	"github.com/atmosone/cqrs"
-	"github.com/atmosone/oee/internal/domain/lines"
+	"github.com/atmosone/oee/internal/core/lines"
 )
 
-const CommandTypeCreateLine = cqrs.CommandType("create_line")
+const commandTypeCreateLine = cqrs.CommandType("create_line")
 
-type CreateLineCommand struct {
-	ID   lines.ID   `json:"id"`
-	Name lines.Name `json:"name"`
+type createLineCommand struct {
+	id   lines.ID
+	name lines.Name
 }
 
-func (c CreateLineCommand) Type() cqrs.CommandType {
-	return CommandTypeCreateLine
+func (cmd createLineCommand) Type() cqrs.CommandType {
+	return commandTypeCreateLine
 }
 
-type CreateLineRepositoryPort interface {
-	lines.Saver
+func NewCreateLineCommand(
+	id lines.ID,
+	name lines.Name,
+) (cqrs.Command, error) {
+	return createLineCommand{id, name}, nil
 }
 
-func CreateLine(repository CreateLineRepositoryPort) cqrs.CommandHandlerFunc {
+func createLineCommandHandlerFunc(db *sql.DB) cqrs.CommandHandlerFunc {
 	return func(ctx context.Context, c cqrs.Command) ([]cqrs.Event, error) {
-		cmd := c.(CreateLineCommand)
-		line := lines.New(cmd.ID, cmd.Name)
-		if err := repository.Save(ctx, line); err != nil {
-			return nil, err
+		const op = "app.commands.createLineCommandHandlerFunc"
+		cmd := c.(createLineCommand)
+		line := lines.New(cmd.id, cmd.name)
+		tx, err := db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted, ReadOnly: false})
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", op, err)
+		}
+		defer tx.Rollback()
+		var exists bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM core.lines WHERE id = $1);`,
+			line.ID,
+		).Scan(&exists); err != nil {
+			return nil, fmt.Errorf("%s: %w", op, err)
+		}
+		if exists {
+			return nil, lines.ErrLineAlreadyExists
+		}
+		for _, event := range line.Events {
+			switch e := event.(type) {
+			case lines.CreatedEvent:
+				if _, err := tx.ExecContext(ctx,
+					`INSERT INTO core.lines (id, name)
+					VALUES ($1, $2);`,
+					e.ID, e.Name,
+				); err != nil {
+					return nil, fmt.Errorf("%s: %w", op, err)
+				}
+			}
+		}
+		if err := tx.Commit(); err != nil {
+			return nil, fmt.Errorf("%s: %w", op, err)
 		}
 		return line.Events, nil
 	}
+}
+
+func UseLineCreator(app cqrs.App, db *sql.DB) {
+	app.OnCommand(commandTypeCreateLine, createLineCommandHandlerFunc(db))
 }

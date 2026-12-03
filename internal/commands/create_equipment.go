@@ -2,38 +2,70 @@ package commands
 
 import (
 	"context"
+	"database/sql"
+	"fmt"
 
 	"github.com/atmosone/cqrs"
-	"github.com/atmosone/oee/internal/domain/equipment"
+	"github.com/atmosone/oee/internal/core/equipment"
 )
 
-const CommandTypeCreateEquipment = cqrs.CommandType("create_equipment")
+const commandTypeCreateEquipment = cqrs.CommandType("create_equipment")
 
-type CreateEquipmentCommand struct {
-	ID       equipment.ID       `json:"id"`
-	Name     equipment.Name     `json:"name"`
-	Category equipment.Category `json:"category"`
+type createEquipmentCommand struct {
+	id       equipment.ID
+	name     equipment.Name
+	units    equipment.Units
+	category equipment.Category
 }
 
-func (c CreateEquipmentCommand) Type() cqrs.CommandType {
-	return CommandTypeCreateEquipment
+func (cmd createEquipmentCommand) Type() cqrs.CommandType {
+	return commandTypeCreateEquipment
 }
 
-type CreateEquipmentRepositoryPort interface {
-	equipment.Saver
+func NewCreateEquipmentCommand(
+	id equipment.ID, name equipment.Name, units equipment.Units, category equipment.Category,
+) (cqrs.Command, error) {
+	return createEquipmentCommand{id, name, units, category}, nil
 }
 
-func CreateEquipment(repository CreateEquipmentRepositoryPort) cqrs.CommandHandlerFunc {
+func createEquipmentCommandHandlerFunc(db *sql.DB) cqrs.CommandHandlerFunc {
 	return func(ctx context.Context, c cqrs.Command) ([]cqrs.Event, error) {
-		cmd := c.(CreateEquipmentCommand)
-		equipment := equipment.New(
-			cmd.ID,
-			cmd.Name,
-			cmd.Category,
-		)
-		if err := repository.Save(ctx, equipment); err != nil {
-			return nil, err
+		const op = "app.commands.createEquipmentCommandHandlerFunc"
+		cmd := c.(createEquipmentCommand)
+		eq := equipment.New(cmd.id, cmd.name, cmd.units, cmd.category)
+		tx, err := db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted, ReadOnly: false})
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", op, err)
 		}
-		return equipment.Events, nil
+		defer tx.Rollback()
+		var exists bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM core.equipment WHERE id = $1);`,
+			eq.ID,
+		).Scan(&exists); err != nil {
+			return nil, fmt.Errorf("%s: %w", op, err)
+		}
+		if exists {
+			return nil, equipment.ErrEquipmentAlreadyExists
+		}
+		for _, event := range eq.Events {
+			switch e := event.(type) {
+			case equipment.CreatedEvent:
+				if _, err := tx.ExecContext(ctx,
+					`INSERT INTO core.equipment (id, name, units, category) VALUES ($1, $2, $3, $4);`,
+					e.ID, e.Name, e.Units, e.Category,
+				); err != nil {
+					return nil, fmt.Errorf("%s: %w", op, err)
+				}
+			}
+		}
+		if err := tx.Commit(); err != nil {
+			return nil, fmt.Errorf("%s: %w", op, err)
+		}
+		return eq.Events, nil
 	}
+}
+
+func UseEquipmentCreator(app cqrs.App, db *sql.DB) {
+	app.OnCommand(commandTypeCreateEquipment, createEquipmentCommandHandlerFunc(db))
 }

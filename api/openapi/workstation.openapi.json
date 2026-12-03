@@ -1,0 +1,572 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "workstation",
+    "description": "",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "queries"
+    },
+    {
+      "name": "commands"
+    }
+  ],
+  "paths": {
+    "/queries/meta": {
+      "get": {
+        "summary": "Meta",
+        "deprecated": false,
+        "description": "Returns workstation meta",
+        "operationId": "workstation_meta",
+        "tags": [
+          "queries"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "Workstation id",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            },
+            "headers": {}
+          },
+          "500": {
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/queries/state": {
+      "get": {
+        "summary": "State",
+        "deprecated": false,
+        "description": "Returns workstation state",
+        "operationId": "workstation_state",
+        "tags": [
+          "queries"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "Workstation id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/State"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            },
+            "headers": {}
+          },
+          "500": {
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/queries/session": {
+      "get": {
+        "summary": "Session",
+        "deprecated": false,
+        "description": "Returns current workstation session",
+        "operationId": "workstation_session",
+        "tags": [
+          "queries"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            },
+            "headers": {}
+          },
+          "500": {
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/queries/reasons": {
+      "get": {
+        "summary": "Reasons",
+        "deprecated": false,
+        "description": "Returns workstation reasons",
+        "operationId": "workstation_reasons",
+        "tags": [
+          "queries"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "Workstation id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reason"
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "500": {
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/queries/downtimes": {
+      "get": {
+        "summary": "Downtimes",
+        "deprecated": false,
+        "description": "Returns workstation downtimes",
+        "operationId": "workstation_downtimes",
+        "tags": [
+          "queries"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "Workstation id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Downtime"
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "500": {
+            "description": "",
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/commands/start_interval": {
+      "post": {
+        "summary": "StartInterval",
+        "deprecated": false,
+        "description": "Starts new workstation interval",
+        "operationId": "start_interval",
+        "tags": [
+          "commands"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIntervalRequest"
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {}
+              }
+            }
+          },
+          "500": {
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    },
+    "/commands/qualify_downtime": {
+      "post": {
+        "summary": "QualifyDowntime",
+        "deprecated": false,
+        "description": "Qualifies workstation downtime",
+        "operationId": "qualify_downtime",
+        "tags": [
+          "commands"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QualifyDowntimeRequest"
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {}
+              }
+            }
+          },
+          "500": {
+            "description": ""
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Workstation id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Workstation name"
+          },
+          "line": {
+            "type": "string",
+            "description": "Workstation line"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "line"
+        ],
+        "description": "Workstation meta"
+      },
+      "State": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "enum": [
+              "downtime",
+              "worktime",
+              "undefined"
+            ],
+            "description": "Workstation state value"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Workstation state updated at"
+          }
+        },
+        "description": "Workstation state",
+        "required": [
+          "value",
+          "updated_at"
+        ]
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Workstation session id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Workstation session name"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Workstation session started at"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "started_at"
+        ],
+        "description": "Workstation session"
+      },
+      "Reason": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Workstation reason id"
+          },
+          "description": {
+            "type": "string",
+            "description": "Workstation reason description"
+          }
+        },
+        "required": [
+          "id",
+          "description"
+        ],
+        "description": "Workstation reason"
+      },
+      "Downtime": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Workstation downtime id"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Workstation downtime started at"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Workstation downtime finished at"
+          },
+          "duration": {
+            "type": "string",
+            "description": "Workstation downtime  duration"
+          }
+        },
+        "required": [
+          "id",
+          "started_at",
+          "finished_at",
+          "duration"
+        ],
+        "description": "Workstation downtime"
+      },
+      "QualifyDowntimeRequest": {
+        "type": "object",
+        "properties": {
+          "workstation_id": {
+            "type": "string",
+            "description": "Workstation id"
+          },
+          "downtime_id": {
+            "type": "string",
+            "description": "Workstation downtime id"
+          },
+          "reason_id": {
+            "type": "string",
+            "description": "Workstation reason id"
+          },
+          "modification": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "unplanned"
+            ],
+            "description": "Workstation downtime modification"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Workstation qualification comment"
+          }
+        },
+        "required": [
+          "workstation_id",
+          "downtime_id",
+          "reason_id",
+          "modification",
+          "comment"
+        ],
+        "description": "Request to qualify workstation downtime"
+      },
+      "StartIntervalRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Workstation interval id"
+          },
+          "workstation_id": {
+            "type": "string",
+            "description": "Workstation id"
+          },
+          "category": {
+            "type": "string",
+            "description": "Workstation interval category",
+            "enum": [
+              "downtime",
+              "worktime"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Workstation interval started at"
+          }
+        },
+        "required": [
+          "id",
+          "workstation_id",
+          "category",
+          "started_at"
+        ],
+        "description": "Request to start new workstation interval"
+      }
+    },
+    "responses": {},
+    "securitySchemes": {}
+  },
+  "servers": [],
+  "security": []
+}

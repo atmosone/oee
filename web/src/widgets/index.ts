@@ -1,1 +1,0 @@
-export * as QualityMetricsWidget from './quality/widget.vue';

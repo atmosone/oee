@@ -2,38 +2,71 @@ package commands
 
 import (
 	"context"
+	"database/sql"
+	"fmt"
 
 	"github.com/atmosone/cqrs"
-	"github.com/atmosone/oee/internal/domain/specifications"
+	"github.com/atmosone/oee/internal/core/specifications"
 )
 
-const CommandTypeCreateSpecification = cqrs.CommandType("create_specification")
+const commandTypeCreateSpecification = cqrs.CommandType("create_specification")
 
-type CreateSpecificationCommand struct {
-	ID          specifications.ID          `json:"id"`
-	Code        specifications.Code        `json:"code"`
-	Description specifications.Description `json:"description"`
+type createSpecificationCommand struct {
+	id          specifications.ID
+	code        specifications.Code
+	description specifications.Description
 }
 
-func (c CreateSpecificationCommand) Type() cqrs.CommandType {
-	return CommandTypeCreateSpecification
+func (cmd createSpecificationCommand) Type() cqrs.CommandType {
+	return commandTypeCreateSpecification
 }
 
-type CreateSpecificationRepositoryPort interface {
-	specifications.Saver
+func NewCreateSpecificationCommand(
+	id specifications.ID,
+	code specifications.Code,
+	description specifications.Description,
+) (cqrs.Command, error) {
+	return createSpecificationCommand{id, code, description}, nil
 }
 
-func CreateSpecification(repository CreateSpecificationRepositoryPort) cqrs.CommandHandlerFunc {
+func createSpecificationCommandHandlerFunc(db *sql.DB) cqrs.CommandHandlerFunc {
 	return func(ctx context.Context, c cqrs.Command) ([]cqrs.Event, error) {
-		cmd := c.(CreateSpecificationCommand)
-		specification := specifications.New(
-			cmd.ID,
-			cmd.Code,
-			cmd.Description,
-		)
-		if err := repository.Save(ctx, specification); err != nil {
-			return nil, err
+		const op = "app.commands.createSpecificationCommandHandlerFunc"
+		cmd := c.(createSpecificationCommand)
+		specification := specifications.New(cmd.id, cmd.code, cmd.description)
+		tx, err := db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted, ReadOnly: false})
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", op, err)
+		}
+		defer tx.Rollback()
+		var exists bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM core.specifications WHERE id = $1);`,
+			specification.ID,
+		).Scan(&exists); err != nil {
+			return nil, fmt.Errorf("%s: %w", op, err)
+		}
+		if exists {
+			return nil, specifications.ErrAlreadyExists
+		}
+		for _, event := range specification.Events {
+			switch e := event.(type) {
+			case specifications.CreatedEvent:
+				if _, err := tx.ExecContext(ctx,
+					`INSERT INTO core.specifications (id, code, description, deprecated) VALUES ($1, $2, $3, $4);`,
+					e.ID, e.Code, e.Description, e.Deprecated,
+				); err != nil {
+					return nil, fmt.Errorf("%s: %w", op, err)
+				}
+			}
+		}
+		if err := tx.Commit(); err != nil {
+			return nil, fmt.Errorf("%s: %w", op, err)
 		}
 		return specification.Events, nil
 	}
+}
+
+func UseSpecificationCreator(app cqrs.App, db *sql.DB) {
+	app.OnCommand(commandTypeCreateSpecification, createSpecificationCommandHandlerFunc(db))
 }
